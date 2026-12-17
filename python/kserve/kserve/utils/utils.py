@@ -201,7 +201,12 @@ def get_predict_input(
         else:
             if isinstance(instances[0], str):
                 return instances
-            return np.array(instances)
+            inputs = np.array(instances)
+            if inputs.dtype == object:
+                # JSON has no NaN, so a V1 client can only send a missing value
+                # as null. Pass it on as NaN, which models treat as missing.
+                inputs[np.equal(inputs, None)] = np.nan
+            return inputs
     elif isinstance(payload, InferRequest):
         content_type = ""
         parameters = payload.parameters
